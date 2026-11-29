@@ -32,6 +32,14 @@ include(GNUInstallDirs)
 #set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 
 #-----------------------------------------------------------------------------
+# OPTIONS
+#-----------------------------------------------------------------------------
+# build options 1
+#-----------------------------------------------------------------------------
+
+OPTION(USE_SPDLOG "Use spdlog logging system" OFF)
+
+#-----------------------------------------------------------------------------
 # DEPENDENCIES
 #-----------------------------------------------------------------------------
 
@@ -49,13 +57,27 @@ find_package(PkgConfig REQUIRED)
 
 find_package(Qt6 COMPONENTS Widgets Sql)
 
+find_package(SQLite3)
+
+if (USE_SPDLOG)
+  find_package(spdlog)
+  if (NOT spdlog_FOUND)
+    FetchContent_Declare(spdlog                              # name of the content
+      GIT_REPOSITORY https://github.com/gabime/spdlog.git    # the repository
+      GIT_TAG        v1.17.0                                 # the tag
+      )
+    FetchContent_MakeAvailable(spdlog)
+  endif()
+endif()
+
 #-----------------------------------------------------------------------------
-# OPTIONS
+# OPTIONS 2
 #-----------------------------------------------------------------------------
-# build options
+# dependent options
 #-----------------------------------------------------------------------------
 
-# CMAKE_DEPENDENT_OPTION(BUILD_SQLITE3_DB "build sqlite3 based database" ON "SQLITE3_FOUND" OFF)
+CMAKE_DEPENDENT_OPTION(BUILD_SQLITE3_DB "build sqlite3 based database" ON "SQLite3_FOUND" OFF)
+CMAKE_DEPENDENT_OPTION(BUILD_QT_DB "build Qt6 based database" ON "Qt6_FOUND" OFF)
 
 #-----------------------------------------------------------------------------
 # COMPILE DEFINITIONS

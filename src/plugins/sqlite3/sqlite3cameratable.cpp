@@ -77,7 +77,7 @@ Camera Sqlite3CameraTable::get(const std::string& id)
     std::string model = (const char*)sqlite3_column_text(s,1);
     int w = sqlite3_column_int(s,2);
     int h = sqlite3_column_int(s,3);
-    Camera c(model,w,h);
+    c = Camera(model,w,h);
     c.setId(sqlite3_column_int(s,0));
     c.setPixelWidth(sqlite3_column_double(s,4));
     c.setPixelHeight(sqlite3_column_double(s,5));
@@ -128,6 +128,10 @@ bool Sqlite3CameraTable::add(Camera c)
 
 bool Sqlite3CameraTable::update(const Camera& c)
 {
+  if (c.getId() < 0)
+  {
+    return add(c);
+  }
   std::string sql = "UPDATE Cameras SET width=?,height=?,pixelwidth=?,pixelheight=?,sensorwidth=?,sensorheight=?,bpp=?,model=?"
                     " WHERE id=?;";
   sqlite3_stmt* s;

@@ -57,6 +57,13 @@ void Telescope::setAperture(double a)
   aperture = a;
 }
 
+void Telescope::update(const Telescope& t)
+{
+  int64_t tmp = id;
+  *this = t;
+  id = tmp;
+}
+
 Telescope::operator bool() const
 {
   return !model.empty();

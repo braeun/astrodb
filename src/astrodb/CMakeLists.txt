@@ -1,5 +1,6 @@
 
 add_library(astrodb-base SHARED
+  bodyfeaturetable.cpp
   cameratable.cpp
   database.cpp
   infosnippettable.cpp
@@ -10,6 +11,7 @@ add_library(astrodb-base SHARED
   settings.cpp
   telescopetable.cpp
   utils.cpp
+  data/bodyfeature.cpp
   data/camera.cpp
   data/infosnippet.cpp
   data/object.cpp
@@ -18,6 +20,7 @@ add_library(astrodb-base SHARED
   memory/jsondatabase.cpp
   memory/json.hpp
   memory/json_fwd.hpp
+  memory/memorybodyfeaturetable.h memory/memorybodyfeaturetable.cpp
   memory/memorycameratable.h memory/memorycameratable.cpp
   memory/memoryinfosnippettable.h memory/memoryinfosnippettable.cpp
   memory/memoryobjecttable.h memory/memoryobjecttable.cpp
@@ -29,6 +32,7 @@ add_library(astrodb::astrodb-base ALIAS astrodb-base)
 
 target_sources(astrodb-base PUBLIC
   FILE_SET HEADERS TYPE HEADERS BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/.." FILES
+  bodyfeaturetable.h
   cameratable.h
   database.h
   infosnippettable.h
@@ -38,6 +42,7 @@ target_sources(astrodb-base PUBLIC
   settings.h
   telescopetable.h
   utils.h
+  data/bodyfeature.h
   data/camera.h
   data/infosnippet.h
   data/object.h

@@ -8,6 +8,7 @@
 
 namespace astrodb {
 
+class MemoryBodyFeatureTable;
 class MemoryCameraTable;
 class MemoryInfoSnippetTable;
 class MemoryObjectTable;
@@ -26,6 +27,8 @@ public:
 
   virtual void commit() override;
 
+  virtual BodyFeatureTable* getBodyFeatureTable() override;
+
   virtual CameraTable* getCameraTable() override;
 
   virtual InfoSnippetTable* getInfoSnippetTable() override;
@@ -36,12 +39,15 @@ public:
 
   virtual TelescopeTable* getTelescopeTable() override;
 
+  static bool exportDB(Database* db, const std::string& filename);
+
 private:
   bool load();
   bool save();
 
   std::string filename;
   std::mutex writelock;
+  std::unique_ptr<MemoryBodyFeatureTable> bodyFeatureTable;
   std::unique_ptr<MemoryCameraTable> cameraTable;
   std::unique_ptr<MemoryInfoSnippetTable> infoSnippetTable;
   std::unique_ptr<MemoryObjectTable> objectTable;

@@ -11,6 +11,11 @@ MemoryInfoSnippetTable::~MemoryInfoSnippetTable()
 {
 }
 
+bool MemoryInfoSnippetTable::contains(int64_t id)
+{
+  return findIndex(id) >= 0;
+}
+
 std::set<std::string> MemoryInfoSnippetTable::getKeys()
 {
   std::set<std::string> keys;

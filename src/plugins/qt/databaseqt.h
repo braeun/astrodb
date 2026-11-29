@@ -1,6 +1,7 @@
 #ifndef DATABASEQT6_H
 #define DATABASEQT6_H
 
+#include "bodyfeaturetableqt.h"
 #include "cameratableqt.h"
 #include "infosnippettableqt.h"
 #include "objecttableqt.h"
@@ -23,6 +24,8 @@ public:
 
   virtual void commit() override;
 
+  virtual BodyFeatureTable* getBodyFeatureTable() override;
+
   virtual CameraTable* getCameraTable() override;
 
   virtual InfoSnippetTable* getInfoSnippetTable() override;
@@ -37,6 +40,7 @@ private:
   void setupSQLite(const std::string& dbname, const std::string& user, const std::string& passwd);
 
   QString con;
+  std::unique_ptr<BodyFeatureTable> bodyFeatureTable;
   std::unique_ptr<CameraTableQt> cameraTable;
   std::unique_ptr<InfoSnippetTableQt> infoSnippetTable;
   std::unique_ptr<ObjectTableQt> objectTable;

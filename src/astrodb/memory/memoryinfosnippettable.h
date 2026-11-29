@@ -2,7 +2,6 @@
 #define MEMORYINFOSNIPPETTABLE_H
 
 #include "../infosnippettable.h"
-#include <map>
 
 namespace astrodb {
 
@@ -11,6 +10,8 @@ class MemoryInfoSnippetTable: public InfoSnippetTable
 public:
   MemoryInfoSnippetTable();
   ~MemoryInfoSnippetTable();
+
+  virtual bool contains(int64_t id) override;
 
   virtual std::set<std::string> getKeys() override;
 

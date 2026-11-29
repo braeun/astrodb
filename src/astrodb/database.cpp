@@ -1,4 +1,9 @@
 #include "database.h"
+#include "cameratable.h"
+#include "infosnippettable.h"
+#include "objecttable.h"
+#include "observertable.h"
+#include "telescopetable.h"
 #include "plugin.h"
 #include "utils.h"
 #include "memory/jsondatabase.h"
@@ -23,6 +28,22 @@ std::vector<std::string> Database::searchPath{
   "/usr/local/lib/astrodb",
   "/usr/local/lib64/astrodb"
 };
+
+bool Database::exportDB(const std::string& filename)
+{
+  return JsonDatabase::exportDB(this,filename);
+}
+
+bool Database::importDB(const std::string& filename)
+{
+  JsonDatabase db(filename);
+  getCameraTable()->importTable(db.getCameraTable());
+  getInfoSnippetTable()->importTable(db.getInfoSnippetTable());
+  getObjectTable()->importTable(db.getObjectTable());
+  getObserverTable()->importTable(db.getObserverTable());
+  getTelescopeTable()->importTable(db.getTelescopeTable());
+  return true;
+}
 
 std::vector<std::string> Database::getDrivers()
 {

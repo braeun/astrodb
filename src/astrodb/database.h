@@ -1,5 +1,5 @@
-#ifndef DATABASE_H
-#define DATABASE_H
+#ifndef ASTRODB_DATABASE_H
+#define ASTRODB_DATABASE_H
 
 #include <string>
 #include <map>
@@ -8,6 +8,7 @@
 
 namespace astrodb {
 
+class BodyFeatureTable;
 class CameraTable;
 class InfoSnippetTable;
 class ObjectTable;
@@ -38,6 +39,8 @@ public:
 
   virtual void commit() = 0;
 
+  virtual BodyFeatureTable* getBodyFeatureTable() = 0;
+
   virtual CameraTable* getCameraTable() = 0;
 
   virtual InfoSnippetTable* getInfoSnippetTable() = 0;
@@ -47,6 +50,22 @@ public:
   virtual ObserverTable* getObserverTable() = 0;
 
   virtual TelescopeTable* getTelescopeTable() = 0;
+
+  /**
+   * @brief Export the database to a json file
+   * @param filename the filename
+   * @return true on success
+   */
+  virtual bool exportDB(const std::string& filename);
+
+  /**
+   * @brief Import the given json file into the database.
+   *
+   * Only new entries will be added. Existing entries will be untouched.
+   * @param filename the filename
+   * @return true on success
+   */
+  virtual bool importDB(const std::string& filename);
 
   static std::vector<std::string> getDrivers();
 

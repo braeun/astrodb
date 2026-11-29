@@ -60,6 +60,23 @@ bool MemoryObjectTable::add(Object c)
 
 bool MemoryObjectTable::update(const Object& c)
 {
+  for (auto& [k, v] : data)
+  {
+    if (v.getId() == c.getId())
+    {
+      if (c.getName() != v.getName())
+      {
+        data.erase(v.getName());
+        add(c);
+      }
+      else
+      {
+        v.update(c);
+      }
+      return true;
+    }
+  }
+  return false;
   data[c.getName()] = c;
   return true;
 }

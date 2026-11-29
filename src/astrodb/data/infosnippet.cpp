@@ -54,4 +54,11 @@ void InfoSnippet::setText(const std::string& newText)
   text = newText;
 }
 
+void InfoSnippet::update(const InfoSnippet& s)
+{
+  int64_t tmp = id;
+  *this = s;
+  id = tmp;
+}
+
 } // namespace astrodb

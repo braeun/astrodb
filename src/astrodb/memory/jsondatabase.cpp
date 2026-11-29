@@ -1,4 +1,5 @@
 #include "jsondatabase.h"
+#include "memorybodyfeaturetable.h"
 #include "memorycameratable.h"
 #include "memoryinfosnippettable.h"
 #include "memoryobjecttable.h"
@@ -18,6 +19,7 @@ JsonDatabase::JsonDatabase(const std::string& fn):
   {
     filename = utils::getUserDataPath() + "/astrodb.json";
   }
+  bodyFeatureTable = std::make_unique<MemoryBodyFeatureTable>();
   cameraTable = std::make_unique<MemoryCameraTable>();
   infoSnippetTable = std::make_unique<MemoryInfoSnippetTable>();
   objectTable = std::make_unique<MemoryObjectTable>();
@@ -44,6 +46,11 @@ std::string JsonDatabase::getName() const
 void JsonDatabase::commit()
 {
   save();
+}
+
+BodyFeatureTable* JsonDatabase::getBodyFeatureTable()
+{
+  return bodyFeatureTable.get();
 }
 
 CameraTable* JsonDatabase::getCameraTable()
@@ -81,6 +88,22 @@ bool JsonDatabase::load()
   std::ifstream is(filename);
   nlohmann::json json = nlohmann::json::parse(is);
   is.close();
+  if (json.contains("bodyfeatures"))
+  {
+    for (const auto& j : json.at("bodyfeatures"))
+    {
+      std::string name = j.value("name","");
+      std::string body = j.value("body","");
+      if (!(name.empty() || body.empty()))
+      {
+        std::string type = j.value("type","");
+        double l = j.value("l",0.0);
+        double b = j.value("b",0.0);
+        BodyFeature f(name,body,type,l,b);
+        bodyFeatureTable->add(f);
+      }
+    }
+  }
   if (json.contains("cameras"))
   {
     for (const auto& j : json.at("cameras"))
@@ -155,10 +178,27 @@ bool JsonDatabase::load()
 bool JsonDatabase::save()
 {
   std::lock_guard<std::mutex> lock(writelock);
+  return exportDB(this,filename);
+}
+
+bool JsonDatabase::exportDB(Database* db, const std::string& filename)
+{
   nlohmann::json json;
   json["timestamp"] = std::time(nullptr);
+  nlohmann::json jf;
+  for (const auto& v : db->getBodyFeatureTable()->getAll())
+  {
+    nlohmann::json js;
+    js["name"] = v.getName();
+    js["body"] = v.getBody();
+    js["type"] = v.getType();
+    js["l"] = v.getL();
+    js["b"] = v.getB();
+    jf.push_back(js);
+  }
+  json["bodyfeatures"] = jf;
   nlohmann::json jc;
-  for (const auto& v : cameraTable->getAll())
+  for (const auto& v : db->getCameraTable()->getAll())
   {
     nlohmann::json js;
     js["model"] = v.getModel();
@@ -173,7 +213,7 @@ bool JsonDatabase::save()
   }
   json["cameras"] = jc;
   nlohmann::json ji;
-  for (const auto& v : infoSnippetTable->getSnippets("",""))
+  for (const auto& v : db->getInfoSnippetTable()->getSnippets("",""))
   {
     nlohmann::json js;
     js["key"] = v.getKey();
@@ -183,7 +223,7 @@ bool JsonDatabase::save()
   }
   json["infos"] = ji;
   nlohmann::json jobj;
-  for (const auto& v : objectTable->getAll())
+  for (const auto& v : db->getObjectTable()->getAll())
   {
     nlohmann::json js;
     js["name"] = v.getName();
@@ -191,7 +231,7 @@ bool JsonDatabase::save()
   }
   json["objects"] = jobj;
   nlohmann::json jobs;
-  for (const auto& v : observerTable->getAll())
+  for (const auto& v : db->getObserverTable()->getAll())
   {
     nlohmann::json js;
     js["name"] = v.getName();
@@ -199,7 +239,7 @@ bool JsonDatabase::save()
   }
   json["observers"] = jobs;
   nlohmann::json jt;
-  for (const auto& v : telescopeTable->getAll())
+  for (const auto& v : db->getTelescopeTable()->getAll())
   {
     nlohmann::json js;
     js["model"] = v.getModel();

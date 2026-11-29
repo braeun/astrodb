@@ -13,6 +13,8 @@ public:
   InfoSnippetTable();
   virtual ~InfoSnippetTable() = default;
 
+  virtual bool contains(int64_t id) = 0;
+
   virtual std::set<std::string> getKeys() = 0;
 
   virtual std::set<std::string> getKeys(const std::string& context) = 0;
@@ -28,6 +30,8 @@ public:
   virtual bool update(const InfoSnippet& c) = 0;
 
   virtual bool remove(int64_t id) = 0;
+
+  virtual bool importTable(InfoSnippetTable* tbl);
 
 };
 

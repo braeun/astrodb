@@ -9,6 +9,7 @@
 namespace astrodb {
 
 class CameraTable;
+class Sqlite3BodyFeatureTable;
 class Sqlite3CameraTable;
 class Sqlite3InfoSnippetTable;
 class Sqlite3ObjectTable;
@@ -30,6 +31,8 @@ public:
 
   virtual void commit() override;
 
+  virtual BodyFeatureTable* getBodyFeatureTable() override;
+
   virtual CameraTable* getCameraTable() override;
 
   virtual ObjectTable* getObjectTable() override;
@@ -41,10 +44,11 @@ public:
   virtual InfoSnippetTable* getInfoSnippetTable() override;
 
 private:
-  void setupSQLite(const std::string& filename);
+  // void setupSQLite(const std::string& filename);
 
   std::string filename;
   sqlite3* db;
+  std::unique_ptr<Sqlite3BodyFeatureTable> bodyFeatureTable;
   std::unique_ptr<Sqlite3CameraTable> cameraTable;
   std::unique_ptr<Sqlite3ObjectTable> objectTable;
   std::unique_ptr<Sqlite3ObserverTable> observerTable;

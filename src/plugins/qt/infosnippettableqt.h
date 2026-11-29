@@ -14,6 +14,8 @@ public:
   InfoSnippetTableQt(const QString& con);
   ~InfoSnippetTableQt() = default;
 
+  virtual bool contains(int64_t id) override;
+
   virtual std::set<std::string> getKeys() override;
 
   virtual std::set<std::string> getKeys(const std::string& context) override;

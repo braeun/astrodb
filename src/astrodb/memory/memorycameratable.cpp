@@ -60,8 +60,23 @@ bool MemoryCameraTable::add(Camera c)
 
 bool MemoryCameraTable::update(const Camera& c)
 {
-  data[c.getModel()] = c;
-  return true;
+  for (auto& [k, v] : data)
+  {
+    if (v.getId() == c.getId())
+    {
+      if (c.getModel() != v.getModel())
+      {
+        data.erase(v.getModel());
+        data[c.getModel()] = c;
+      }
+      else
+      {
+        v.update(c);
+      }
+      return true;
+    }
+  }
+  return false;
 }
 
 bool MemoryCameraTable::remove(const std::string& name)

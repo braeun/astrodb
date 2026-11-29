@@ -20,6 +20,12 @@ public:
 
   void setName(const std::string& n);
 
+  /**
+   * @brief Update the object data keeping the id.
+   * @param c the object data
+   */
+  void update(const Object& c);
+
   explicit operator bool() const;
 
 private:

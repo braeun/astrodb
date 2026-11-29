@@ -12,6 +12,8 @@ public:
   Sqlite3InfoSnippetTable(sqlite3* db);
   ~Sqlite3InfoSnippetTable();
 
+  virtual bool contains(int64_t id) override;
+
   virtual std::set<std::string> getKeys() override;
 
   virtual std::set<std::string> getKeys(const std::string& context) override;

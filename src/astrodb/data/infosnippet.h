@@ -27,6 +27,8 @@ public:
 
   void setText(const std::string& newText);
 
+  void update(const InfoSnippet& s);
+
 private:
   int64_t id;
   std::string key;

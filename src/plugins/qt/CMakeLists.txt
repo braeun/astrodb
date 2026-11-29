@@ -7,6 +7,7 @@ add_library(astrodb_qt SHARED
   observertableqt.h observertableqt.cpp
   telescopetableqt.h telescopetableqt.cpp
   infosnippettableqt.h infosnippettableqt.cpp
+  bodyfeaturetableqt.h bodyfeaturetableqt.cpp
 )
 
 target_compile_definitions(astrodb_qt PRIVATE ${ASTRODB_QT6_DEF})

@@ -51,6 +51,11 @@ void DatabaseQt::commit()
 {
 }
 
+BodyFeatureTable* DatabaseQt::getBodyFeatureTable()
+{
+  return bodyFeatureTable.get();
+}
+
 CameraTable* DatabaseQt::getCameraTable()
 {
   return cameraTable.get();
@@ -77,11 +82,12 @@ TelescopeTable* DatabaseQt::getTelescopeTable()
 }
 
 static const char* cmds[]{
+  "CREATE TABLE BodyFeatures(id INTEGER PRIMARY KEY, name TEXT NOT NULL, body TEXT NOT NULL, type TEXT NOT NULL, l REAL, b REAL);",
   "CREATE TABLE Cameras (id INTEGER PRIMARY KEY,model VARCHAR(128) UNIQUE NOT NULL,width INTEGER,height INTEGER,pixelwidth REAL,pixelheight REAL,sensorwidth REAL,sensorheight REAL,bpp INTEGER);",
   "CREATE TABLE Objects (id INTEGER PRIMARY KEY,name VARCHAR(128) UNIQUE NOT NULL);",
   "CREATE TABLE Observers (id INTEGER PRIMARY KEY,name VARCHAR(128) UNIQUE NOT NULL);",
   "CREATE TABLE Telescopes (id INTEGER PRIMARY KEY,model VARCHAR(128) UNIQUE NOT NULL,focallength REAL,aperture REAL);",
-  "CREATE TABLE InfoSnippets (id INTEGER PRIMARY KEY,key VARCHAR(128) UNIQUE NOT NULL,context VARCHAR(128) UNIQUE NOT NULL,note TEXT);"
+  "CREATE TABLE InfoSnippets (id INTEGER PRIMARY KEY,key VARCHAR(128) NOT NULL,context VARCHAR(128) NOT NULL,note TEXT);"
 };
 
 void DatabaseQt::setupSQLite(const std::string& dbname, const std::string& user, const std::string& passwd)
@@ -99,33 +105,10 @@ void DatabaseQt::setupSQLite(const std::string& dbname, const std::string& user,
       {
         throw std::runtime_error("Failed to open SQLITE database");
       }
+      for (int i=0;i<6;++i)
       {
         QSqlQuery q(db);
-        q.prepare(cmds[0]);
-        bool ret = q.exec();
-        if (!ret) throw std::runtime_error(q.lastError().text().toStdString());
-      }
-      {
-        QSqlQuery q(db);
-        q.prepare(cmds[1]);
-        bool ret = q.exec();
-        if (!ret) throw std::runtime_error(q.lastError().text().toStdString());
-      }
-      {
-        QSqlQuery q(db);
-        q.prepare(cmds[2]);
-        bool ret = q.exec();
-        if (!ret) throw std::runtime_error(q.lastError().text().toStdString());
-      }
-      {
-        QSqlQuery q(db);
-        q.prepare(cmds[3]);
-        bool ret = q.exec();
-        if (!ret) throw std::runtime_error(q.lastError().text().toStdString());
-      }
-      {
-        QSqlQuery q(db);
-        q.prepare(cmds[4]);
+        q.prepare(cmds[i]);
         bool ret = q.exec();
         if (!ret) throw std::runtime_error(q.lastError().text().toStdString());
       }

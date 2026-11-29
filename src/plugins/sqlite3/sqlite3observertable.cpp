@@ -91,6 +91,10 @@ bool Sqlite3ObserverTable::add(Observer o)
 
 bool Sqlite3ObserverTable::update(const Observer& t)
 {
+  if (t.getId() < 0)
+  {
+    return add(t);
+  }
   std::string sql = "UPDATE Observers SET name=? WHERE id=?;";
   sqlite3_stmt* s;
   int ret = sqlite3_prepare_v2(db,sql.c_str(),sql.length(),&s,nullptr);

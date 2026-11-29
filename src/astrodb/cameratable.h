@@ -29,6 +29,8 @@ public:
 
   virtual bool remove(int64_t id) = 0;
 
+  virtual bool importTable(CameraTable* tbl);
+
 };
 
 } // namespace astrodb

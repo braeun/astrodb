@@ -119,6 +119,13 @@ void Camera::setBpp(int newBpp)
   bpp = newBpp;
 }
 
+void Camera::update(const Camera& c)
+{
+  int64_t tmp = id;
+  *this = c;
+  id = tmp;
+}
+
 Camera::operator bool() const
 {
   return !model.empty(); // && width > 0 && height > 0;

@@ -33,6 +33,13 @@ void Observer::setName(const std::string& n)
   name = n;
 }
 
+void Observer::update(const Observer& o)
+{
+  int64_t tmp = id;
+  *this = o;
+  id = tmp;
+}
+
 Observer::operator bool() const
 {
   return !name.empty();

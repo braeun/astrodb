@@ -14,6 +14,15 @@ Sqlite3InfoSnippetTable::~Sqlite3InfoSnippetTable()
 {
 }
 
+bool Sqlite3InfoSnippetTable::contains(int64_t id)
+{
+  std::string sqlQuery = "SELECT id FROM InfoSnippets WHERE id=?";
+  sqlite3_stmt* s;
+  int ret = sqlite3_prepare_v2(db,sqlQuery.c_str(),sqlQuery.length(),&s,nullptr);
+  sqlite3_bind_int(s,4,id);
+  return sqlite3_step(s) == SQLITE_ROW;
+}
+
 std::set<std::string> Sqlite3InfoSnippetTable::getKeys()
 {
   std::string sqlQuery = "SELECT UNIQUE(key) FROM InfoSnippets;";

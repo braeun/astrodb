@@ -33,6 +33,13 @@ void Object::setName(const std::string& n)
   name = n;
 }
 
+void Object::update(const Object& c)
+{
+  int64_t tmp = id;
+  *this = c;
+  id = tmp;
+}
+
 Object::operator bool() const
 {
   return !name.empty();

@@ -41,7 +41,7 @@ std::vector<std::string> Sqlite3TelescopeTable::getNameList()
 
 std::vector<Telescope> Sqlite3TelescopeTable::getAll()
 {
-  std::string sqlQuery = "SELECT id,model,focallength,d FROM Telescopes;";
+  std::string sqlQuery = "SELECT id,model,focallength,aperture FROM Telescopes;";
   sqlite3_stmt* s;
   int ret = sqlite3_prepare_v2(db,sqlQuery.c_str(),sqlQuery.length(),&s,nullptr);
   std::vector<Telescope> list;
@@ -87,24 +87,52 @@ bool Sqlite3TelescopeTable::add(Telescope t)
   std::string sql = "INSERT INTO Telescopes (model,focallength,aperture) VALUES (?,?,?);";
   sqlite3_stmt* s;
   int ret = sqlite3_prepare_v2(db,sql.c_str(),sql.length(),&s,nullptr);
+  if (ret != SQLITE_OK)
+  {
+    std::string err = sqlite3_errmsg(db);
+    std::cout << "Sqlite3TelescopeTable::add - " << err << std::endl;
+    sqlite3_finalize(s);
+    return false;
+  }
   sqlite3_bind_text(s,1,t.getModel().c_str(),-1,SQLITE_STATIC);
   sqlite3_bind_double(s,2,t.getFocalLength());
   sqlite3_bind_double(s,3,t.getAperture());
   ret = sqlite3_step(s);
+  if (ret != SQLITE_DONE)
+  {
+    std::string err = sqlite3_errmsg(db);
+    std::cout << "Sqlite3TelescopeTable::add - " << ret << " " << err << std::endl;
+  }
   sqlite3_finalize(s);
   return ret == SQLITE_DONE;
 }
 
 bool Sqlite3TelescopeTable::update(const Telescope& t)
 {
+  if (t.getId() < 0)
+  {
+    return add(t);
+  }
   std::string sql = "UPDATE Telescopes SET model=?,focallength=?,aperture=? WHERE id=?;";
   sqlite3_stmt* s;
   int ret = sqlite3_prepare_v2(db,sql.c_str(),sql.length(),&s,nullptr);
+  if (ret != SQLITE_OK)
+  {
+    std::string err = sqlite3_errmsg(db);
+    std::cout << "Sqlite3TelescopeTable::update - " << err << std::endl;
+    sqlite3_finalize(s);
+    return false;
+  }
   sqlite3_bind_text(s,1,t.getModel().c_str(),-1,SQLITE_STATIC);
   sqlite3_bind_double(s,2,t.getFocalLength());
   sqlite3_bind_double(s,3,t.getAperture());
   sqlite3_bind_int(s,4,t.getId());
   ret = sqlite3_step(s);
+  if (ret != SQLITE_DONE)
+  {
+    std::string err = sqlite3_errmsg(db);
+    std::cout << "Sqlite3TelescopeTable::update - " << ret << " " << err << std::endl;
+  }
   sqlite3_finalize(s);
   return ret == SQLITE_DONE;
 }

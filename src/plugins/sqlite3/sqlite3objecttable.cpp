@@ -92,6 +92,10 @@ bool Sqlite3ObjectTable::add(Object o)
 
 bool Sqlite3ObjectTable::update(const Object& t)
 {
+  if (t.getId() < 0)
+  {
+    return add(t);
+  }
   std::string sql = "UPDATE Objects SET name=? WHERE id=?;";
   sqlite3_stmt* s;
   int ret = sqlite3_prepare_v2(db,sql.c_str(),sql.length(),&s,nullptr);

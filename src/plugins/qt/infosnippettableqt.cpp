@@ -11,6 +11,27 @@ InfoSnippetTableQt::InfoSnippetTableQt(const QString& con):
 {
 }
 
+bool InfoSnippetTableQt::contains(int64_t id)
+{
+  QSqlDatabase db = QSqlDatabase::database(con);
+  if (!(db.isValid() && db.isOpen())) return false;
+  QSqlQuery q(db);
+  q.prepare("SELECT id FROM InfoSnippets WHERE id=?");
+  q.bindValue(0,(qlonglong)id);
+  bool ret = q.exec();
+  lastError = q.lastError().text();
+  if (!ret)
+  {
+    qWarning() << q.lastError();
+    qWarning() << q.executedQuery();
+  }
+  else
+  {
+    return q.next();
+  }
+  return false;
+}
+
 std::set<std::string> InfoSnippetTableQt::getKeys()
 {
   std::set<std::string> list;

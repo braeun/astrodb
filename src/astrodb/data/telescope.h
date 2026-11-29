@@ -37,6 +37,12 @@ public:
 
   void setAperture(double d);
 
+  /**
+   * @brief Update the observer data keeping the id.
+   * @param c the observer data
+   */
+  void update(const Telescope& t);
+
   explicit operator bool() const;
 
 private:

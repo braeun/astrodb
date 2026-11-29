@@ -48,6 +48,12 @@ public:
 
   void setBpp(int newBpp);
 
+  /**
+   * @brief Update the camera data keeping the id.
+   * @param c the camera data
+   */
+  void update(const Camera& c);
+
   explicit operator bool() const;
 
 private:

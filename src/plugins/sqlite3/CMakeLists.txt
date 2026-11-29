@@ -7,6 +7,7 @@ add_library(astrodb_sqlite3 SHARED
   sqlite3telescopetable.cpp sqlite3telescopetable.h
   sqlite3plugin.h sqlite3plugin.cpp
   sqlite3infosnippettable.h sqlite3infosnippettable.cpp
+  sqlite3bodyfeaturetable.h sqlite3bodyfeaturetable.cpp
 )
 
 set(ASTRODB_SQLITE3_DEF)
