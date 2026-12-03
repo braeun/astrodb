@@ -36,9 +36,12 @@ std::vector<std::string> PluginQt::getDrivers() const
   return list;
 }
 
-std::unique_ptr<Database> PluginQt::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd)
+Database* PluginQt::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con)
 {
-  return std::make_unique<DatabaseQt>(driver,db,user,passwd);
+  disconnect(con);
+  auto p = std::make_unique<DatabaseQt>(driver,db,user,passwd);
+  databases[con] = std::move(p);
+  return databases[con].get();
 }
 
 } // namespace astrodb

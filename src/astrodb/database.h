@@ -30,7 +30,7 @@ public:
     std::string filename;
   };
 
-  Database() = default;
+  Database();
   virtual ~Database() = default;
 
   virtual std::string getBackend() const = 0;
@@ -70,6 +70,10 @@ public:
   static std::vector<std::string> getDrivers();
 
   static Database* connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con="default");
+
+  static void disconnect(const std::string& con="default");
+
+  static void disconnectAll();
 
   static Database* get(const std::string& con="default");
 
@@ -123,7 +127,13 @@ private:
 
     std::vector<std::string> getDrivers() const;
 
-    std::unique_ptr<Database> connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd) const;
+    Database* connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con) const;
+
+    void disconnect(const std::string& con);
+
+    void disconnectAll();
+
+    Database* get(const std::string& con);
 
     PluginHandler& operator=(const PluginHandler&) = delete;
 
@@ -139,7 +149,7 @@ private:
   static void scan();
   static void scan(const std::string& dir);
 
-  static std::map<std::string,std::unique_ptr<Database>> databases;
+  // static std::map<std::string,std::unique_ptr<Database>> databases;
   static bool pluginsInititalized;
   static std::vector<std::unique_ptr<PluginHandler>> plugins;
   static bool envAdded;

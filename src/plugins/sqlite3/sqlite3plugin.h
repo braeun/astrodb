@@ -17,7 +17,7 @@ public:
 
   virtual std::vector<std::string> getDrivers() const override;
 
-  virtual std::unique_ptr<Database> connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd) override;
+  virtual Database* connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con) override;
 
 };
 

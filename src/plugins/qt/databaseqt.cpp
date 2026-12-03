@@ -28,6 +28,7 @@ DatabaseQt::DatabaseQt(const std::string& driver, const std::string& dbname, con
   db.setDatabaseName(QString::fromStdString(name));
   db.setUserName(QString::fromStdString(user));
   db.setPassword(QString::fromStdString(passwd));
+  bodyFeatureTable = std::make_unique<BodyFeatureTableQt>(con);
   cameraTable = std::make_unique<CameraTableQt>(con);
   infoSnippetTable = std::make_unique<InfoSnippetTableQt>(con);
   objectTable = std::make_unique<ObjectTableQt>(con);

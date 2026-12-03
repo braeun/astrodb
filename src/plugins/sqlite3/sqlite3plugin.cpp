@@ -1,5 +1,6 @@
 #include "sqlite3plugin.h"
 #include "sqlite3database.h"
+#include <iostream>
 #include <sstream>
 
 namespace astrodb {
@@ -32,9 +33,12 @@ std::vector<std::string> Sqlite3Plugin::getDrivers() const
   return list;
 }
 
-std::unique_ptr<Database> Sqlite3Plugin::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd)
+Database* Sqlite3Plugin::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con)
 {
-  return std::make_unique<Sqlite3Database>(db);
+  disconnect(con);
+  auto p = std::make_unique<Sqlite3Database>(db);
+  databases[con] = std::move(p);
+  return databases[con].get();
 }
 
 } // namespace astrodb

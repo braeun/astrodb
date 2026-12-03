@@ -210,12 +210,12 @@ void Sqlite3CameraTable::assertTable()
       std::cerr << "Error create table " << messaggeError << std::endl;
       sqlite3_free(messaggeError);
     }
-    else
-      std::cout << "Table created successfully" << std::endl;
+    // else
+    //   std::cout << "Table created successfully" << std::endl;
   }
   else
   {
-    std::cout << "Table exists" << std::endl;
+    // std::cout << "Table exists" << std::endl;
   }
 }
 

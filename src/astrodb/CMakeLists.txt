@@ -26,7 +26,10 @@ add_library(astrodb-base SHARED
   memory/memoryobjecttable.h memory/memoryobjecttable.cpp
   memory/memoryobservertable.h memory/memoryobservertable.cpp
   memory/memorytelescopetable.h memory/memorytelescopetable.cpp
+  memory/jsondbplugin.h memory/jsondbplugin.cpp
 )
+
+target_compile_definitions(astrodb-base PRIVATE ${ASTRODB_DEF})
 
 add_library(astrodb::astrodb-base ALIAS astrodb-base)
 

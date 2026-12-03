@@ -7,6 +7,7 @@
 #include "plugin.h"
 #include "utils.h"
 #include "memory/jsondatabase.h"
+#include "memory/jsondbplugin.h"
 #include <algorithm>
 #include <dlfcn.h>
 #include <filesystem>
@@ -18,7 +19,7 @@ static const char* so_extension = ".so";
 
 const char* Database::VAR_ASTRODB_PLUGIN_PATH = "ASTRODB_PLUGIN_PATH";
 
-std::map<std::string,std::unique_ptr<Database>> Database::databases;
+// std::map<std::string,std::unique_ptr<Database>> Database::databases;
 bool Database::pluginsInititalized = false;
 std::vector<std::unique_ptr<Database::PluginHandler>> Database::plugins;
 bool Database::envAdded = false;
@@ -28,6 +29,11 @@ std::vector<std::string> Database::searchPath{
   "/usr/local/lib/astrodb",
   "/usr/local/lib64/astrodb"
 };
+
+Database::Database()
+{
+  plugins.push_back(std::make_unique<PluginHandler>(new JsonDBPlugin));
+}
 
 bool Database::exportDB(const std::string& filename)
 {
@@ -49,7 +55,6 @@ std::vector<std::string> Database::getDrivers()
 {
   std::vector<std::string> list;
   initialize();
-  list.push_back("JSON");
   for (const auto& p : plugins)
   {
     auto l = p->getDrivers();
@@ -61,44 +66,41 @@ std::vector<std::string> Database::getDrivers()
 Database* Database::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con)
 {
   initialize();
-  auto it = databases.find(con);
-  if (it != databases.end())
+  Database* d = nullptr;
+  for (const auto& h : plugins)
   {
-    databases.erase(it);
-  }
-  std::unique_ptr<Database> p;
-  std::string d = driver;
-  std::transform(d.begin(),d.end(),d.begin(),::tolower);
-  if (d == "json")
-  {
-    p.reset(new JsonDatabase(db));
-  }
-  else
-  {
-    for (const auto& h : plugins)
+    if (h->handlesDriver(driver))
     {
-      if (h->handlesDriver(driver))
-      {
-        p = h->connect(driver,db,user,passwd);
-        break;
-      }
+      d = h->connect(driver,db,user,passwd,con);
+      break;
     }
   }
-  if (p)
+  return d;
+}
+
+void Database::disconnect(const std::string& con)
+{
+  for (const auto& h : plugins)
   {
-    databases[con] = std::move(p);
+    h->disconnect(con);
   }
-  return get(con);
+}
+
+void Database::disconnectAll()
+{
+  for (const auto& h : plugins)
+  {
+    h->disconnectAll();
+  }
 }
 
 Database* Database::get(const std::string& con)
 {
-  initialize();
-  if (databases.find(con) != databases.end())
+  for (const auto& h : plugins)
   {
-    return databases.at(con).get();
+    Database* db = h->get(con);
+    if (db) return db;
   }
-  std::cout << "Failed to get database" << std::endl;
   return nullptr;
 }
 
@@ -249,11 +251,26 @@ std::vector<std::string> Database::PluginHandler::getDrivers() const
   return std::vector<std::string>();
 }
 
-std::unique_ptr<Database> Database::PluginHandler::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd) const
+Database* Database::PluginHandler::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con) const
 {
-  if (instance) return instance->connect(driver,db,user,passwd);
-  return std::unique_ptr<Database>();
+  if (instance) return instance->connect(driver,db,user,passwd,con);
+  return nullptr;
 }
 
+void Database::PluginHandler::disconnect(const std::string &con)
+{
+  if (instance) instance->disconnect(con);
+}
+
+void Database::PluginHandler::disconnectAll()
+{
+  if (instance) instance->disconnectAll();
+}
+
+Database* Database::PluginHandler::get(const std::string &con)
+{
+  if (instance) return instance->get(con);
+  return nullptr;
+}
 
 } // namespace astrodb

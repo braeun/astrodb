@@ -27,7 +27,17 @@ public:
 
   virtual std::vector<std::string> getDrivers() const;
 
-  virtual std::unique_ptr<Database> connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd);
+  virtual Database* connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con);
+
+  virtual Database* get(const std::string& con);
+
+  virtual void disconnect(const std::string& con);
+
+  virtual void disconnectAll();
+
+protected:
+  std::map<std::string,std::unique_ptr<Database>> databases;
+
 
 };
 

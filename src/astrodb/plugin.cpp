@@ -8,6 +8,7 @@ Plugin::Plugin()
 
 Plugin::~Plugin()
 {
+  databases.clear();
 }
 
 std::string Plugin::getName() const
@@ -25,9 +26,33 @@ std::vector<std::string> Plugin::getDrivers() const
   return {};
 }
 
-std::unique_ptr<Database> Plugin::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd)
+Database* Plugin::connect(const std::string& driver, const std::string& db, const std::string& user, const std::string& passwd, const std::string& con)
 {
-  return std::unique_ptr<Database>();
+  return nullptr;
 }
+
+Database* Plugin::get(const std::string& con)
+{
+  if (databases.find(con) != databases.end())
+  {
+    return databases.at(con).get();
+  }
+  return nullptr;
+}
+
+void Plugin::disconnect(const std::string& con)
+{
+  auto it = databases.find(con);
+  if (it != databases.end())
+  {
+    databases.erase(it);
+  }
+}
+
+void Plugin::disconnectAll()
+{
+  databases.clear();
+}
+
 
 } // namespace astrodb
